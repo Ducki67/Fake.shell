@@ -1029,12 +1029,13 @@ function openMinesCell(x1, y1) {
   if (minesState.board[y][x] === -1) return;
 
   const stack = [[x, y]];
-  gameSession.mineMoves += 1;
+  let revealed = 0;
   while (stack.length) {
     const [cx, cy] = stack.pop();
     if (cx < 0 || cy < 0 || cx >= minesState.width || cy >= minesState.height) continue;
     if (minesState.visible[cy][cx] || minesState.flagged[cy][cx]) continue;
     minesState.visible[cy][cx] = true;
+    revealed += 1;
 
     if (minesState.board[cy][cx] === 0) {
       for (let dy = -1; dy <= 1; dy += 1) {
@@ -1045,6 +1046,12 @@ function openMinesCell(x1, y1) {
       }
     }
   }
+
+  if (revealed > 0) {
+    gameSession.mineMoves += 1;
+    return true;
+  }
+  return false;
 }
 
 function checkMinesWin() {
@@ -1074,6 +1081,97 @@ function tryQuickMazeInput(cmd) {
   showMaze();
   if (mazeState.playerX === mazeState.goalX && mazeState.playerY === mazeState.goalY) {
     mazeSolvedMessage();
+  }
+  return true;
+}
+
+function tryQuickMinesInput(trimmed) {
+  if (gameSession.activeTextGame !== "mine") return false;
+  if (!minesState.active || minesState.gameOver) return false;
+
+  const cmd = trimmed.trim().toLowerCase();
+  if (!cmd || cmd === "mine" || cmd === "mines" || cmd === "minesweeper") return false;
+
+  let action = "open";
+  let x = null;
+  let y = null;
+
+  // Support: "x y", "open x y", "flag x y", and compact "xy" on 9x9 grids.
+  const parts = cmd.split(/\s+/).filter(Boolean);
+  if (parts.length === 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1])) {
+    x = Number(parts[0]);
+    y = Number(parts[1]);
+  } else if (
+    parts.length === 2 &&
+    /^(open|o|flag|f)$/.test(parts[0]) &&
+    /^\d{2}$/.test(parts[1]) &&
+    minesState.width <= 9 &&
+    minesState.height <= 9
+  ) {
+    action = /^(flag|f)$/.test(parts[0]) ? "flag" : "open";
+    x = Number(parts[1][0]);
+    y = Number(parts[1][1]);
+  } else if (
+    parts.length === 3 &&
+    /^(open|o|flag|f)$/.test(parts[0]) &&
+    /^\d+$/.test(parts[1]) &&
+    /^\d+$/.test(parts[2])
+  ) {
+    action = /^(flag|f)$/.test(parts[0]) ? "flag" : "open";
+    x = Number(parts[1]);
+    y = Number(parts[2]);
+  } else if (
+    parts.length === 1 &&
+    /^\d{2}$/.test(parts[0]) &&
+    minesState.width <= 9 &&
+    minesState.height <= 9
+  ) {
+    x = Number(parts[0][0]);
+    y = Number(parts[0][1]);
+  } else {
+    return false;
+  }
+
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
+
+  const ix = x - 1;
+  const iy = y - 1;
+  if (!minesState.board[iy]?.hasOwnProperty(ix)) {
+    line("Out of range.", "warn");
+    showMines();
+    return true;
+  }
+
+  if (action === "flag") {
+    minesState.flagged[iy][ix] = !minesState.flagged[iy][ix];
+    showMines();
+    return true;
+  }
+
+  if (minesState.flagged[iy][ix]) {
+    line("Cell is flagged. Unflag first or use: f x y", "warn");
+    showMines();
+    return true;
+  }
+
+  if (minesState.board[iy][ix] === -1) {
+    minesState.gameOver = true;
+    gameSession.activeTextGame = "";
+    line("Boom. You hit a mine.", "err");
+    playError();
+    showMines(true);
+    return true;
+  }
+
+  const revealed = openMinesCell(x, y);
+  if (!revealed) {
+    line("Cell already open.", "info");
+  }
+  showMines();
+  if (checkMinesWin()) {
+    line("Mines cleared. You win.", "ok");
+    playSuccess();
+    gameSession.activeTextGame = "";
   }
   return true;
 }
@@ -1700,6 +1798,11 @@ async function runCommand(raw) {
     return;
   }
 
+  if (tryQuickMinesInput(trimmed)) {
+    playEnter();
+    return;
+  }
+
   switch (cmd) {
     case "help": {
       showHelp();
@@ -1825,6 +1928,7 @@ async function runCommand(raw) {
       line("  maze new | maze move <path> | maze show", "info");
       line("  (maze quick input: just type wasd letters)", "info");
       line("  mine new | mine open x y | mine flag x y | mine show", "info");
+      line("  (mine quick input: x y, xy, or f x y while active)", "info");
       break;
     }
     case "pong": {
@@ -1880,6 +1984,7 @@ async function runCommand(raw) {
       break;
     }
     case "mine":
+    case "mines":
     case "minesweeper": {
       const action = (args[0] || "show").toLowerCase();
       if (action === "new") {
@@ -1932,7 +2037,10 @@ async function runCommand(raw) {
           showMines(true);
           break;
         }
-        openMinesCell(x, y);
+        const revealed = openMinesCell(x, y);
+        if (!revealed) {
+          line("Cell already open.", "info");
+        }
         showMines();
         if (checkMinesWin()) {
           line("Mines cleared. You win.", "ok");

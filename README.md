@@ -67,14 +67,18 @@ GitHub Pages supports static files only.
 - `password 24`
 - `games`
 - `pong`
-- `flappy`
 - `tetris`
 - `maze new`
 - `maze move wwasd`
 - `maze hint`
 - `mine new`
+- `mines` (alias of `mine`)
 - `mine open 3 4`
 - `mine flag 2 2`
+- `23` (quick open while mine is active)
+- `2 3` (quick open while mine is active)
+- `f 2 3` (quick flag toggle while mine is active)
+- `f 23` (quick compact flag toggle on 9x9)
 - `ver`
 - `hostname`
 - `ipconfig`
@@ -101,6 +105,7 @@ Game polish notes:
 - Overlay games support `R` to restart instantly.
 - Maze supports compact paths (`maze move wwasdd`) and quick raw input (`wasd` directly while maze is active).
 - Minesweeper now shows bombs/flags/move counters.
+- Minesweeper also supports quick active-session input: `x y`, `xy` (on 9x9), `f x y`, and `f xy`.
 - `whoami`
 - `ping google.com`
 - `sound list`
@@ -141,9 +146,5 @@ Currently recognized aliases in this project:
 - `shufflemode_sound.mp3`
 - `shuttingdown_siren_sound.mp3`
 - `success.mp3`
-- `hlv-accept.wav`
-- `hlv-blip.wav`
-- `hlv-click.wav`
-- `hlv-denied.wav`
 
 If a file is missing, the simulator automatically falls back to built-in beep sounds.
