@@ -1,0 +1,551 @@
+:root {
+  --desktop-0: #0e1117;
+  --desktop-1: #141a24;
+  --window-frame: #272727;
+  --title-bg: #191919;
+  --title-text: #ececec;
+  --surface: #0c0c0c;
+  --line: #313131;
+  --text: #cccccc;
+  --muted: #9f9f9f;
+  --danger: #ff7c7c;
+  --ok: #f2f2f2;
+  --warning: #d8d8d8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Cascadia Mono", Consolas, monospace;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--desktop-0), var(--desktop-1));
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 42px;
+}
+
+.cmd-window {
+  position: absolute;
+  top: 52px;
+  left: 62px;
+  width: min(940px, calc(100vw - 24px));
+  height: min(640px, calc(100vh - 24px));
+  min-width: 520px;
+  min-height: 320px;
+  border: 1px solid #3c3c3c;
+  background: var(--window-frame);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  resize: both;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.cmd-window.minimized {
+  height: 36px;
+  min-height: 36px;
+  resize: none;
+}
+
+.cmd-window.minimized .terminal-shell,
+.cmd-window.minimized .resize-grip {
+  display: none;
+}
+
+.cmd-window.maximized {
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: calc(100vh - 42px) !important;
+}
+
+.cmd-window.powered-off {
+  display: none;
+}
+
+.window-bar {
+  background: var(--title-bg);
+  color: var(--title-text);
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 10px;
+  border-bottom: 1px solid #303030;
+  user-select: none;
+  cursor: move;
+}
+
+.window-title {
+  font-size: 0.9rem;
+}
+
+.window-controls {
+  display: flex;
+  height: 100%;
+}
+
+.win-btn {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: #dcdcdc;
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.win-btn:hover {
+  background: #2a2a2a;
+}
+
+.win-btn-close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.terminal-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  background: var(--surface);
+  border-top: 1px solid #000;
+  min-height: 0;
+}
+
+.session-bar {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #111111;
+}
+
+.mode-label {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.mode-select,
+.sound-toggle {
+  appearance: none;
+  background: #0f0f0f;
+  color: #cfcfcf;
+  border: 1px solid #3e3e3e;
+  border-radius: 2px;
+  padding: 4px 8px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sound-toggle {
+  margin-left: auto;
+}
+
+.mode-select:focus,
+.sound-toggle:focus,
+.win-btn:focus {
+  outline: 1px solid #5e5e5e;
+  outline-offset: -1px;
+}
+
+
+.output {
+  padding: 12px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: #0c0c0c;
+  color: var(--console-fg, #cccccc);
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.line.input { color: var(--console-input, #f0f0f0); }
+.line.info { color: var(--console-info, #cccccc); }
+.line.ok { color: var(--console-ok, #f2f2f2); }
+.line.warn { color: var(--console-warn, #d6d6d6); }
+.line.err { color: var(--console-err, #ff9f9f); }
+
+.prompt-line {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.prompt {
+  color: var(--console-prompt, #e8e8e8);
+  white-space: nowrap;
+}
+
+#cmdInput {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--console-input, #f2f2f2);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.help-hint {
+  border-top: 1px solid var(--line);
+  color: #9a9a9a;
+  font-size: 0.75rem;
+  padding: 6px 10px;
+  background: #101010;
+}
+
+.help-hint span {
+  color: #cfcfcf;
+}
+
+body.mode-normal {
+  --surface: #0c0c0c;
+  --line: #313131;
+  --text: #cccccc;
+  --muted: #9f9f9f;
+}
+
+body.mode-silly {
+  --surface: #130f0a;
+  --line: #4e4132;
+  --text: #e6d2b9;
+  --muted: #b79d7c;
+}
+
+body.mode-devmode {
+  --surface: #0a1017;
+  --line: #2f3f52;
+  --text: #c5d7ee;
+  --muted: #8ea4bf;
+}
+
+.resize-grip {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent 50%, #6f6f6f 50%);
+}
+
+.msg-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+}
+
+.msg-overlay[hidden] {
+  display: none;
+}
+
+.msg-box {
+  width: min(420px, calc(100vw - 24px));
+  border: 1px solid #4b4b4b;
+  background: #f0f0f0;
+  color: #1a1a1a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  padding: 14px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+}
+
+.msg-title {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.msg-text {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.msg-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.msg-btn {
+  border: 1px solid #6a6a6a;
+  background: #ffffff;
+  color: #1f1f1f;
+  min-width: 84px;
+  padding: 6px 10px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.msg-btn:hover {
+  background: #e9e9e9;
+}
+
+.game-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+
+.game-overlay[hidden] {
+  display: none;
+}
+
+.game-shell {
+  width: min(700px, calc(100vw - 24px));
+  border: 1px solid #4b4b4b;
+  background: #0f0f0f;
+  color: #d9d9d9;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  padding: 10px;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+#gameCanvas {
+  width: 100%;
+  max-height: 60vh;
+  border: 1px solid #3d3d3d;
+  background: #050505;
+}
+
+.game-hint {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #afafaf;
+}
+
+.coder-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.66);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+}
+
+.coder-overlay[hidden] {
+  display: none;
+}
+
+.coder-shell {
+  width: min(920px, calc(100vw - 20px));
+  height: min(76vh, 700px);
+  border: 1px solid #3e3e3e;
+  background: #0d0d0d;
+  color: #d4d4d4;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  padding: 10px;
+  gap: 8px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.coder-header {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+}
+
+.coder-lang-badge {
+  border: 1px solid #3a3a3a;
+  background: #141414;
+  color: #cfd6df;
+  font-size: 0.75rem;
+  padding: 3px 7px;
+  text-transform: lowercase;
+}
+
+.coder-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.coder-file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.coder-file-row label {
+  color: #b8b8b8;
+  font-size: 0.84rem;
+}
+
+#coderFileName {
+  width: 100%;
+  border: 1px solid #3a3a3a;
+  background: #121212;
+  color: #e8e8e8;
+  font-family: inherit;
+  padding: 6px 8px;
+}
+
+.coder-textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: #f0f0f0;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  padding: 10px;
+  resize: none;
+  outline: none;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.coder-textarea::selection {
+  color: transparent;
+  background: rgba(107, 138, 211, 0.35);
+}
+
+.coder-editor-wrap {
+  position: relative;
+  border: 1px solid #3a3a3a;
+  background: #080808;
+  min-height: 260px;
+}
+
+.coder-highlight {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  pointer-events: none;
+  white-space: pre;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.coder-highlight code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.coder-status {
+  margin: 0;
+  color: #9ea4ad;
+  font-size: 0.8rem;
+}
+
+.taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42px;
+  background: #171717;
+  border-top: 1px solid #2f2f2f;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  z-index: 30;
+}
+
+.taskbar-spacer {
+  flex: 1;
+}
+
+.task-btn {
+  border: 1px solid #3e3e3e;
+  background: #1e1e1e;
+  color: #d8d8d8;
+  font-family: inherit;
+  height: 30px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.task-btn:hover {
+  background: #2a2a2a;
+}
+
+.task-btn.active {
+  background: #2b2b2b;
+  border-color: #6a6a6a;
+}
+
+.shutdown-screen {
+  position: fixed;
+  inset: 0;
+  background: #000000;
+  color: #d0d0d0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 6px;
+  z-index: 100;
+}
+
+.shutdown-screen[hidden] {
+  display: none;
+}
+
+body.page-powered-off .cmd-window,
+body.page-powered-off .taskbar,
+body.page-powered-off .msg-overlay,
+body.page-powered-off .game-overlay,
+body.page-powered-off .coder-overlay {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .cmd-window {
+    top: 8px;
+    left: 8px;
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    min-width: 300px;
+    min-height: 260px;
+    resize: none;
+  }
+
+  .window-title {
+    font-size: 0.8rem;
+  }
+
+  .mode-label {
+    display: none;
+  }
+}

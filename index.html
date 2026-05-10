@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake.Shell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cascadia+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/styles/atom-one-dark.min.css" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div id="cmdWindow" class="cmd-window" aria-label="Simulated command prompt">
+    <header id="windowBar" class="window-bar">
+      <div class="window-title">Fake.Shell</div>
+      <div class="window-controls">
+        <button id="minBtn" class="win-btn" title="Minimize" type="button">-</button>
+        <button id="maxBtn" class="win-btn" title="Maximize" type="button">□</button>
+        <button id="closeBtn" class="win-btn win-btn-close" title="Close" type="button">x</button>
+      </div>
+    </header>
+
+    <main class="terminal-shell">
+      <header class="session-bar">
+        <label for="modeSelect" class="mode-label">Mode</label>
+        <select id="modeSelect" class="mode-select" title="Terminal mode">
+          <option value="normal" selected>normal</option>
+          <option value="silly">silly</option>
+          <option value="devmode">devmode</option>
+        </select>
+        <button id="soundToggle" class="sound-toggle" title="Toggle sound">Sound: ON</button>
+      </header>
+
+      <section id="output" class="output" aria-live="polite"></section>
+
+      <form id="cmdForm" class="prompt-line" autocomplete="off">
+        <label class="prompt" for="cmdInput">C:\\Users\\you&gt;</label>
+        <input id="cmdInput" type="text" spellcheck="false" aria-label="Command input" autofocus />
+      </form>
+
+      <footer class="help-hint">type <span>help</span> for commands, or <span>mode silly</span></footer>
+    </main>
+
+    <div id="resizeGrip" class="resize-grip" aria-hidden="true"></div>
+  </div>
+
+  <div id="msgOverlay" class="msg-overlay" hidden>
+    <div class="msg-box" role="alertdialog" aria-modal="true" aria-labelledby="msgTitle" aria-describedby="msgText">
+      <h2 id="msgTitle" class="msg-title">Warning</h2>
+      <p id="msgText" class="msg-text">Are you sure?</p>
+      <div class="msg-actions">
+        <button id="msgOk" class="msg-btn" type="button">OK</button>
+        <button id="msgCancel" class="msg-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameOverlay" class="game-overlay" hidden>
+    <div class="game-shell">
+      <header class="game-header">
+        <strong id="gameTitle">Game</strong>
+        <button id="gameCloseBtn" class="msg-btn" type="button">Close</button>
+      </header>
+      <canvas id="gameCanvas" width="640" height="360" aria-label="Game canvas"></canvas>
+      <p id="gameHint" class="game-hint">Controls</p>
+    </div>
+  </div>
+
+  <div id="coderOverlay" class="coder-overlay" hidden>
+    <div class="coder-shell">
+      <header class="coder-header">
+        <strong>Coder Mode</strong>
+        <span id="coderLangBadge" class="coder-lang-badge">plaintext</span>
+        <div class="coder-actions">
+          <button id="coderNewBtn" class="msg-btn" type="button">New</button>
+          <button id="coderDownloadBtn" class="msg-btn" type="button">Download</button>
+          <button id="coderCloseBtn" class="msg-btn" type="button">Close</button>
+        </div>
+      </header>
+      <div class="coder-file-row">
+        <label for="coderFileName">File</label>
+        <input id="coderFileName" type="text" value="Something.h" spellcheck="false" />
+      </div>
+      <div class="coder-editor-wrap">
+        <pre id="coderHighlight" class="coder-highlight"><code id="coderHighlightCode" class="language-plaintext"></code></pre>
+        <textarea id="coderTextarea" class="coder-textarea" spellcheck="false"></textarea>
+      </div>
+      <p id="coderStatus" class="coder-status">Ready. Press Ctrl+S to download.</p>
+    </div>
+  </div>
+
+  <footer class="taskbar" aria-label="Fake desktop taskbar">
+    <button id="taskAppBtn" class="task-btn task-btn-app" type="button">Fake.Shell</button>
+    <div class="taskbar-spacer"></div>
+    <button id="taskPowerBtn" class="task-btn task-btn-power" type="button">Power</button>
+  </footer>
+
+  <section id="shutdownScreen" class="shutdown-screen" hidden>
+    <p>Fake.Shell has been powered off.</p>
+    <small>Refresh page to boot again.</small>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.10.0/highlight.min.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
