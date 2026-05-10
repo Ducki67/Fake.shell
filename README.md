@@ -2,6 +2,8 @@
 
 A fake browser command prompt with funny commands and retro sound effects.
 
+Web running at: **https://github.com/Ducki67/Fake.shell**
+
 ## What is included
 
 - HTML/CSS/JS terminal simulator
